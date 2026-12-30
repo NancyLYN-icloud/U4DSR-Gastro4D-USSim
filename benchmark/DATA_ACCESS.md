@@ -29,4 +29,4 @@ Benchmark scale: 281 instances, 1,124 cases. See `dataset_summary.json`.
 
 ## Citation
 
-Please cite the accompanying MedIA manuscript when using Gastro4D-USSim.
+Please cite the [accompanying manuscript](../README.md#citation) when using Gastro4D-USSim. Send signed forms only to the data custodian listed above. Do not attach them to public issues.

@@ -1,114 +1,72 @@
-# U4DSR-Gastro4D-USSim
+# Phase-aligned 4D reconstruction of the gastric surface from tracked freehand ultrasound
 
-Code and benchmark metadata for **morphology-prior-free 4D dynamic gastric surface reconstruction from freehand ultrasound** (Medical Image Analysis, under review).
+**Yanan Liu**<sup>a,b</sup>, **Dongbao Yang**<sup>a</sup>, **Kuankuan Hao**<sup>a</sup>, **Jun Tian**<sup>a,*</sup>
 
-**U4DSR** couples phase-aligned observation construction (**PAOC**) with Global-Basis Residual dynamic modeling (**GBR**). **Gastro4D-USSim** provides a dual-stream simulation benchmark for gastric freehand ultrasound 4D surface reconstruction.
+<sup>a</sup> College of Software, Nankai University, Tianjin 300350, China<br>
+<sup>b</sup> Academy for Advanced Interdisciplinary Studies, Nankai University, Tianjin 300350, China<br>
+<sup>*</sup> Corresponding author [Jun Tian](mailto:jtian@nankai.edu.cn) · [ORCID](https://orcid.org/0009-0000-1431-3110)
 
-<p align="center">
-  <img src="assets/figures/teaser_graphical_abstract.png" alt="Graphical abstract" width="90%">
-</p>
+Research materials for the manuscript prepared for *Computer Methods and Programs in Biomedicine*. The project retains its repository name, U4DSR-Gastro4D-USSim, for stable links.
 
-## Method
+[Run the examples](#run-the-examples) · [Methods](docs/METHOD.md) · [Study protocol](docs/REPRODUCTION.md) · [Request simulation data](benchmark/DATA_ACCESS.md) · [Citation](#citation)
 
-<p align="center">
-  <img src="assets/figures/pipeline_overview.png" alt="U4DSR pipeline" width="96%">
-</p>
+## One probe, two recordings
 
-<p align="center"><em>Figure 1. U4DSR framework: monitor/scanner streams, PAOC phase-set construction, and GBR dynamic reconstruction on shared topology.</em></p>
+A tracked probe locates each ultrasound section in space. The stomach also changes shape while the probe moves. We use a fixed antral recording to predict the contraction phase of each section in a subsequent sweep. Observations from several contractions then constrain a surface over one representative cycle.
 
-Dynamic surface representation:
+![A fixed recording supplies timing for a tracked sweep. Phase groups constrain a deforming mesh.](assets/figures/pipeline_overview.png)
 
-$$
-V(\phi) = V_0 + \bar{\Delta} + \sum_{r=1}^{R} \alpha_r(\phi)\, B_r + R_\theta(V_0, \phi)
-$$
+Phase-aligned observation construction (PAOC) assigns a phase and a separate contour reliability to each usable observation. The global-basis residual model (GBR) combines spatial modes shared by the mesh with local vertex corrections. We assess phase error, surface agreement and displacement separately. A contour can agree with a surface even if material points move along that surface.
 
-<p align="center">
-  <img src="assets/figures/paoc_overview.png" alt="PAOC" width="96%">
-</p>
+## Run the examples
 
-<p align="center"><em>Figure 2. PAOC: nonlinear phase canonicalization and confidence-weighted phase-set construction.</em></p>
-
-<p align="center">
-  <img src="assets/figures/gbr_model.png" alt="GBR" width="96%">
-</p>
-
-<p align="center"><em>Figure 3. GBR: global motion bases and phase-conditioned residual deformation.</em></p>
-
-Released implementation:
-
-- `gbr_4d_ums/phase.py`, `gbr_4d_ums/observations.py` — PAOC
-- `gbr_4d_ums/model.py`, `gbr_4d_ums/pipeline.py`, `gbr_4d_ums/topology.py` — GBR
-
-Baseline code from the paper is not included in this repository.
-
-## Benchmark
-
-<p align="center">
-  <img src="assets/figures/benchmark_overview.png" alt="Gastro4D-USSim" width="96%">
-</p>
-
-<p align="center"><em>Figure 4. Gastro4D-USSim benchmark construction.</em></p>
-
-| Component | Specification | Scale |
-| --- | --- | --- |
-| Instances | MedPointS + 4D motion + dual-stream US | 281 |
-| Morphology | HT, J, Steerhorn, Cascade | 4 |
-| Protocols | Clean / Sparse / PoseNoise / ImageNoise | 4 |
-| Cases | instance × protocol | 1,124 |
-| Split | `dev` / `test` | 81 / 200 |
-
-Manifest schema and summary: `benchmark/`.
-
-## Dataset access (Gastro4D-USSim)
-
-The full **Gastro4D-USSim** simulation archive is released under a signed data access agreement.
-
-**To request access:**
-
-1. Download [`docs/Gastro4D-USSim_Data_Access_Agreement.pdf`](docs/Gastro4D-USSim_Data_Access_Agreement.pdf)
-
-2. Print the agreement, sign it, and scan it as a **single PDF** document.
-
-3. Send the signed e-copy to **nancy_l_l@163.com** (Liu Yanan).  
-   Please include your name, affiliation, intended use, and Baidu Netdisk account (if available).
-
-4. If approved, **Baidu Pan download instructions** will be sent to you by email.
-
-Further details: [`benchmark/DATA_ACCESS.md`](benchmark/DATA_ACCESS.md).
-
-## Results
-
-<p align="center">
-  <img src="assets/figures/supplementary_video1_loop.gif" alt="Cross-protocol qualitative comparison" width="78%">
-</p>
-
-<p align="center"><em>Supplementary Video 1. Cross-protocol qualitative comparison (<a href="assets/videos/supplementary_video1_cross_protocol.mp4">MP4</a>).</em></p>
-
-On the frozen `test` split, GBR reduces geometry and temporal-jitter errors by 20–34% versus DeepMesh (fair) under clean and degraded protocols. Full tables and ablations are reported in the manuscript and supplementary material.
-
-## Installation
+From the root of a checkout, use Python 3.10 or later. The timing and metric examples run with the standard library.
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -e .
-python scripts/run_demo.py
+python3 scripts/phase_example.py
+python3 scripts/metrics_example.py
+python3 -m unittest discover -s tests
 ```
 
-Python ≥ 3.10, NumPy, and PyTorch are required. The demo runs on synthetic data and exports `demo/outputs/demo_summary.json`.
+For the mesh example and the earlier end-to-end demonstration, install NumPy and PyTorch in an isolated environment.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e .
+python scripts/mesh_example.py
+python scripts/run_demo.py
+python -m unittest discover -s tests
+```
+
+| Entry point | What to inspect |
+| --- | --- |
+| [Phase prediction](scripts/phase_example.py) | Cycle matching, a truncated final interval, equal weighting of sweep thirds and uncertainty integration |
+| [Surface and motion metrics](scripts/metrics_example.py) | Squared Chamfer distance, symmetric HD95, ASSD, temporal jitter and registered displacement error |
+| [Mesh deformation](scripts/mesh_example.py) | Anchoring at phase zero, local and global displacements and the regularisation terms |
+| [Earlier demonstration](scripts/run_demo.py) | A compact fit to synthetic points and a [JSON summary](demo/README.md) |
+
+The first three examples implement selected equations on small synthetic inputs. They were written to explain the manuscript. The earlier package in [gbr_4d_ums](gbr_4d_ums/) uses a simplified fitting procedure. Neither path generates the study tables. See [implementation differences](docs/METHOD.md) before interpreting an output.
+
+## Gastro4D-USSim
+
+The benchmark contains 281 simulated instances. Each has four acquisition conditions, giving 1,124 instance–condition pairs. The development set contains 81 instances and the test set contains 200. Changes in motion are evaluated separately from these four acquisition conditions.
+
+[Benchmark summary](benchmark/README.md) · [Example manifest](benchmark/manifests/example_rows.csv) · [Data access agreement](docs/Gastro4D-USSim_Data_Access_Agreement.pdf)
+
+The complete simulation archive is distributed by request under a signed agreement. Follow the [access procedure](benchmark/DATA_ACCESS.md). The public repository excludes volunteer scans, individual participant results, comparator implementations and the full experiment runner.
 
 ## Citation
 
+For the software, use [CITATION.cff](CITATION.cff) and record the Git commit used. The accompanying manuscript can be cited as follows until publication details are available.
+
 ```bibtex
-@article{liu2026u4dsr,
-  title   = {Morphology-prior-free 4D dynamic gastric surface reconstruction from freehand ultrasound},
-  author  = {Liu, Yanan},
-  journal = {Medical Image Analysis},
-  year    = {2026},
-  note    = {Under review}
+@unpublished{liuGastricSurface,
+  author = {Liu, Yanan and Yang, Dongbao and Hao, Kuankuan and Tian, Jun},
+  title = {Phase-aligned {4D} reconstruction of the gastric surface from tracked freehand ultrasound},
+  note = {Research manuscript},
+  url = {https://github.com/NancyLYN-icloud/U4DSR-Gastro4D-USSim}
 }
 ```
 
-## License
-
-BSD 3-Clause License. See `LICENSE`.
+The [BSD 3-Clause License](LICENSE) covers the software. The simulation data have separate terms of use.

@@ -5,6 +5,7 @@ from pathlib import Path
 import sys
 
 import numpy as np
+import torch
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -47,15 +48,13 @@ def surface_at_phase(reference_vertices: np.ndarray, phase: float) -> np.ndarray
     return reference_vertices + coeff_a * basis_a + coeff_b * basis_b + residual
 
 
-def make_observation_samples(reference_vertices: np.ndarray) -> tuple[list[ObservationSample], list[float], dict[float, np.ndarray]]:
+def make_observation_samples(reference_vertices: np.ndarray) -> tuple[list[ObservationSample], list[float]]:
     rng = np.random.default_rng(42)
     timestamps = [0.08, 0.27, 0.46, 0.71, 1.07, 1.26, 1.48, 1.73]
     nominal_phases = [0.08, 0.25, 0.44, 0.70, 0.07, 0.24, 0.48, 0.72]
     samples: list[ObservationSample] = []
-    ground_truth: dict[float, np.ndarray] = {}
     for timestamp, phase in zip(timestamps, nominal_phases):
         vertices = surface_at_phase(reference_vertices, phase)
-        ground_truth[float(phase)] = vertices
         indices = rng.choice(len(vertices), size=128, replace=False)
         points = vertices[indices] + rng.normal(scale=0.01, size=(len(indices), 3))
         samples.append(
@@ -68,16 +67,13 @@ def make_observation_samples(reference_vertices: np.ndarray) -> tuple[list[Obser
                 pose_score=float(np.clip(0.90 - 0.25 * abs(phase - 0.25), 0.4, 0.95)),
             )
         )
-    return samples, timestamps, ground_truth
-
-
-def phase_key(value: float) -> float:
-    return float(np.round(value % 1.0, 2))
+    return samples, timestamps
 
 
 def main() -> None:
+    torch.manual_seed(42)
     reference_vertices = build_reference_surface()
-    samples, timestamps, ground_truth_by_phase = make_observation_samples(reference_vertices)
+    samples, timestamps = make_observation_samples(reference_vertices)
 
     sample_cycles = [
         CycleAnchor(0.0, 0.46, 1.0),
@@ -90,7 +86,8 @@ def main() -> None:
     canonicalizer = NonlinearPhaseCanonicalizer()
     assigned_phases, summary = canonicalizer.assign_phases(timestamps, sample_cycles, reference_cycles)
 
-    phase_centers = [0.0, 0.25, 0.5, 0.75, 1.0]
+    # A single copy of the cycle boundary avoids double counting phase zero.
+    phase_centers = [0.0, 0.25, 0.5, 0.75]
     builder = WeightedPhaseSetBuilder(phase_centers=phase_centers, phase_radius=0.18)
     phase_sets = builder.build(samples, assigned_phases)
     reference_selection = select_reference_phase(phase_sets)
@@ -104,7 +101,7 @@ def main() -> None:
             learning_rate=1e-2,
             steps=220,
             temporal_weight=0.05,
-            periodic_weight=0.05,
+            periodic_weight=0.0,  # Only the distinct phases are fitted here.
             residual_weight=1e-3,
         )
     )
@@ -112,14 +109,15 @@ def main() -> None:
 
     phase_vertex_rmse: dict[str, float] = {}
     for phase_center, predicted_vertices in zip(result.phase_centers, result.deformed_vertices):
-        wrapped = phase_key(phase_center)
-        nearest_gt_key = min(ground_truth_by_phase.keys(), key=lambda candidate: abs(phase_key(candidate) - wrapped))
-        ground_truth = ground_truth_by_phase[nearest_gt_key]
+        # The analytic surface is available at the exact query phase.
+        ground_truth = surface_at_phase(reference_vertices, phase_center)
         rmse = float(np.sqrt(np.mean((predicted_vertices - ground_truth) ** 2)))
         phase_vertex_rmse[f"{phase_center:.2f}"] = rmse
 
     payload = {
         "demo": "synthetic_demo",
+        "scope": "Earlier simplified fitter on analytic points, in synthetic units",
+        "seed": 42,
         "reference_vertex_count": int(len(reference_vertices)),
         "sample_count": int(len(samples)),
         "weighted_phase_set_count": int(len(phase_sets)),

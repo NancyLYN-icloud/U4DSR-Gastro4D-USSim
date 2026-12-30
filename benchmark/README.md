@@ -26,4 +26,6 @@ See [`DATA_ACCESS.md`](DATA_ACCESS.md) and [`../docs/Gastro4D-USSim_Data_Access_
 
 ## Protocol
 
-All methods in the paper share the same frozen phase-set interface `P_phi` from PAOC. This repository contains the GBR backend only.
+Each acquisition condition preserves the instance split. All methods use the same eligible observations, tracked poses and phase labels within a comparison. Variable cycle timing, local asynchrony and uncompensated drift are separate motion challenges. The example CSV illustrates the schema only. It cannot be used to recover the study split.
+
+See the [study protocol](../docs/REPRODUCTION.md) for units and aggregation.

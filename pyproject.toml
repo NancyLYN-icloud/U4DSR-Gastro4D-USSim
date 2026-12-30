@@ -5,12 +5,15 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "u4dsr-gastro4d-ussim"
 version = "1.0.0"
-description = "U4DSR (PAOC + GBR) and Gastro4D-USSim for 4D gastric ultrasound reconstruction"
+description = "Phase-aligned 4D reconstruction of the gastric surface from tracked freehand ultrasound"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
 authors = [
   { name = "Yanan Liu" },
+  { name = "Dongbao Yang" },
+  { name = "Kuankuan Hao" },
+  { name = "Jun Tian", email = "jtian@nankai.edu.cn" },
 ]
 keywords = [
   "freehand ultrasound",

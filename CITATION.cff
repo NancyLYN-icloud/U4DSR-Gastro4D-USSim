@@ -1,29 +1,35 @@
 cff-version: 1.2.0
-title: U4DSR-Gastro4D-USSim
-message: If you use this code or benchmark, please cite the accompanying paper.
+message: "Cite this software with the commit used. The README gives the accompanying manuscript citation."
 type: software
+title: "U4DSR-Gastro4D-USSim: Phase-aligned 4D reconstruction of the gastric surface from tracked freehand ultrasound"
 authors:
   - family-names: Liu
     given-names: Yanan
+    affiliation: "College of Software and Academy for Advanced Interdisciplinary Studies, Nankai University"
+  - family-names: Yang
+    given-names: Dongbao
+    affiliation: "College of Software, Nankai University"
+  - family-names: Hao
+    given-names: Kuankuan
+    affiliation: "College of Software, Nankai University"
+  - family-names: Tian
+    given-names: Jun
+    affiliation: "College of Software, Nankai University"
+    orcid: "https://orcid.org/0009-0000-1431-3110"
+contact:
+  - family-names: Tian
+    given-names: Jun
+    email: jtian@nankai.edu.cn
+    orcid: "https://orcid.org/0009-0000-1431-3110"
 repository-code: https://github.com/NancyLYN-icloud/U4DSR-Gastro4D-USSim
-url: https://github.com/NancyLYN-icloud/U4DSR-Gastro4D-USSim
 abstract: >-
-  Code for morphology-prior-free 4D gastric ultrasound surface reconstruction
-  (U4DSR: PAOC + GBR) and the Gastro4D-USSim benchmark.
+  Worked examples of phase prediction, mesh deformation and motion evaluation
+  for tracked gastric ultrasound, an earlier synthetic reconstruction demo
+  and metadata for the Gastro4D-USSim simulation benchmark.
 keywords:
   - freehand ultrasound
   - 4D reconstruction
-  - gastric motility
-  - dynamic surface modeling
+  - gastric motion
+  - phase alignment
+  - deformable mesh
 license: BSD-3-Clause
-version: 1.0.0
-preferred-citation:
-  type: article
-  title: >-
-    Morphology-prior-free 4D dynamic gastric surface reconstruction from
-    freehand ultrasound
-  authors:
-    - family-names: Liu
-      given-names: Yanan
-  journal: Medical Image Analysis
-  year: 2026
